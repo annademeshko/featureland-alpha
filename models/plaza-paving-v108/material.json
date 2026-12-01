@@ -1,0 +1,15 @@
+{
+  "assetBaseId": "a8ca62c0-030d-4b6a-a7d3-2d0c2a5518b6",
+  "name": "Ancient Ruins Cobblestone Floor",
+  "source": "BlenderKit",
+  "tileMeters": 2.4,
+  "normalStrength": 0.8,
+  "bumpScale": 0.025,
+  "maps": {
+    "base": "base.jpg",
+    "normal": "normal.jpg",
+    "rough": "rough.jpg",
+    "height": "height.jpg"
+  },
+  "usage": "Local development preview; review license before public distribution"
+}

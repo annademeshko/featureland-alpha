@@ -1,0 +1,9 @@
+
+.lab-tools .color-selection{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:650;color:#4f5260;gap:8px;margin:0 2px 5px}
+.lab-tools .color-selection span:last-child{font:10px/1.2 ui-monospace,monospace;letter-spacing:.04em}
+.lab-tools .v21-swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;padding:5px 3px 8px}
+.lab-tools .v21-swatches button{width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:28px;border-radius:8px;border:1px solid #0002;display:grid;place-items:center;padding:0;position:relative}
+.lab-tools .v21-swatches button.active{outline:2px solid #2443bc;outline-offset:2px}
+.lab-tools .v21-swatches button span{font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 3px #111,0 0 3px #111}
+.lab-tools .v21-swatches button:focus-visible{outline:2px solid #171b2d;outline-offset:3px}
+@media(max-width:360px){.lab-tools .v21-swatches{gap:5px}}

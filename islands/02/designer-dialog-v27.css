@@ -1,0 +1,30 @@
+
+#designer-dialog:not([open]){display:none}
+#designer-dialog[open]{display:block;position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;background:linear-gradient(180deg,rgba(12,17,37,.64),transparent 20%,transparent 49%,rgba(11,15,32,.22) 64%,rgba(12,16,32,.94) 100%);color:#f9f7f0;z-index:500;pointer-events:none;overflow:hidden;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;animation:talk-enter .23s ease-out}
+@keyframes talk-enter{from{opacity:0}to{opacity:1}}
+body[data-game-mode="dialogue"] header,body[data-game-mode="dialogue"] .hud,body[data-game-mode="dialogue"] .controls,body[data-game-mode="dialogue"] #stations,body[data-game-mode="dialogue"] #hint,body[data-game-mode="dialogue"] .foot,body[data-game-mode="dialogue"] .touch-movement{visibility:hidden}
+#designer-dialog .talk-scene-label{position:absolute;top:30px;left:40px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:850;letter-spacing:.085em;text-shadow:0 2px 12px #12152380}
+#designer-dialog .talk-scene-label b{color:#dce985}
+#designer-dialog .talk-scene-label small{display:block;font-size:10px;font-weight:650;letter-spacing:.18em;color:#e6e6e8;margin-top:5px}
+#designer-dialog .talk-star{color:#dfef87;background:#25283b;border:1px solid #ffffff40;border-radius:13px;width:44px;height:44px;display:grid;place-items:center;font-size:29px}
+#designer-dialog button{pointer-events:auto;cursor:pointer;font:inherit;color:inherit}
+#designer-dialog .talk-exit{position:absolute;right:36px;top:34px;display:flex;align-items:center;gap:8px;border:none;background:transparent;font-size:13px;font-weight:650;text-shadow:0 1px 9px #111}
+#designer-dialog kbd{font:600 12px/1 system-ui;border:1px solid #fff5;border-radius:5px;padding:6px 8px;background:#ffffff10;color:#fff}
+#designer-dialog .talk-bottom{position:absolute;left:clamp(24px,6vw,104px);right:clamp(24px,6vw,104px);bottom:clamp(24px,5vh,62px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);align-items:end;gap:clamp(24px,5vw,72px);pointer-events:auto}
+#designer-dialog .talk-body{position:relative;padding:0 0 14px;min-height:146px;border-bottom:1px solid #f8f7f137}
+#designer-dialog .talk-speaker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+#designer-dialog .talk-speaker-line{width:5px;height:24px;background:#dce985;border-radius:2px}
+#designer-dialog h2{margin:0;font-size:clamp(18px,2vw,26px);font-weight:800;letter-spacing:-.025em;color:#e0ed99}
+#designer-dialog .talk-role{font-size:11px;color:#c6c8d4;border-left:1px solid #ffffff35;padding-left:10px;letter-spacing:.035em}
+#designer-dialog p{font-size:clamp(16px,1.65vw,23px);line-height:1.45;letter-spacing:-.01em;font-weight:500;margin:0;min-height:4.35em;max-width:48ch;text-shadow:0 2px 10px #121526a0}
+#designer-dialog .talk-progress{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:9px;font-weight:650;letter-spacing:.18em;color:#b6b8c8}
+#designer-dialog .talk-progress span:first-child{height:4px;width:23px;background:#dce985;border-radius:2px}
+#designer-dialog .talk-choices{display:grid;gap:8px;padding-bottom:1px}
+#designer-dialog .talk-choices-label{font-size:10px;font-weight:750;letter-spacing:.15em;color:#c7c9d3;padding:0 0 3px}
+#designer-dialog .talk-choices button{display:flex;gap:12px;align-items:center;text-align:left;min-height:54px;padding:11px 14px;border:1px solid #ffffff40;border-radius:9px;background:rgba(28,32,54,.86);font-size:15px;font-weight:650;transition:background .15s,border-color .15s,transform .15s}
+#designer-dialog .talk-choices button span:nth-child(2){flex:1}
+#designer-dialog .talk-choices button:hover,#designer-dialog .talk-choices button:focus-visible{outline:none;background:#dce985;color:#222738;border-color:#dce985;transform:translateX(-3px)}
+#designer-dialog .talk-choices button:hover kbd,#designer-dialog .talk-choices button:focus-visible kbd{color:#222738;border-color:#22273850;background:#22273810}
+#designer-dialog .talk-arrow{font-size:19px;font-weight:400}
+@media(max-width:700px){#designer-dialog .talk-scene-label{top:15px;left:16px;font-size:12px}#designer-dialog .talk-star{width:35px;height:35px;font-size:23px}#designer-dialog .talk-exit{right:14px;top:19px}#designer-dialog .talk-bottom{left:18px;right:18px;bottom:20px;grid-template-columns:1fr;gap:15px}#designer-dialog .talk-body{min-height:0;padding-bottom:9px}#designer-dialog p{font-size:16px;min-height:4.35em}#designer-dialog .talk-progress{margin-top:8px}#designer-dialog .talk-choices button{min-height:46px;padding:8px 12px;font-size:14px}#designer-dialog[open]{background:linear-gradient(180deg,#0d102b90,transparent 18%,transparent 38%,#10152b70 52%,#0c1024f5 88%)}}
+@media(max-height:500px){#designer-dialog .talk-bottom{bottom:12px;grid-template-columns:1.5fr 1fr;gap:15px}#designer-dialog p{font-size:14px;min-height:0}#designer-dialog .talk-body{min-height:0}#designer-dialog .talk-progress{display:none}}

@@ -1,24 +1,7 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e8e2f5"><title>Featureland</title><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">  <script type="module" crossorigin src="/assets/welcome-Cmg3eXsP.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/loading-shell-B5xcl_rt.js">
-  <link rel="modulepreload" crossorigin href="/assets/preload-helper-DRx46hA_.js">
-  <link rel="stylesheet" crossorigin href="/assets/loading-shell-Cuks3Z1q.css">
-  <link rel="stylesheet" crossorigin href="/assets/tokens-components-Cwvf6xAt.css">
-  <link rel="stylesheet" crossorigin href="/assets/welcome-screen-C6vj4SIZ.css">
-
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e8e2f5"><title>Featureland</title><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 <!-- welcome-intro:head:start -->
-<style>
-.welcome-brand{width:max-content;max-width:100%}
-html[data-welcome-intro=pending] :is(.welcome-star,.welcome-brand){visibility:hidden}
-html[data-welcome-intro] :is(.welcome-panel,.creator-note){pointer-events:none}
-html[data-welcome-intro] :is(.welcome-panel,.creator-note)>*{opacity:0}
-html[data-welcome-intro=running] :is(.welcome-star,.welcome-brand){will-change:transform}
-@media(prefers-reduced-motion:reduce){
- html[data-welcome-intro] :is(.welcome-star,.welcome-brand){visibility:visible}
- html[data-welcome-intro] :is(.welcome-panel,.creator-note){pointer-events:auto}
- html[data-welcome-intro] :is(.welcome-panel,.creator-note)>*{opacity:1}
-}
-</style>
+<style>.welcome-brand{width:max-content;max-width:100%}html[data-welcome-intro=pending] :is(.welcome-star,.welcome-brand){visibility:hidden}html[data-welcome-intro] :is(.welcome-panel,.creator-note){pointer-events:none}html[data-welcome-intro] :is(.welcome-panel,.creator-note)>*{opacity:0}html[data-welcome-intro=running] :is(.welcome-star,.welcome-brand){will-change:transform}@media (prefers-reduced-motion:reduce){html[data-welcome-intro] :is(.welcome-star,.welcome-brand){visibility:visible}html[data-welcome-intro] :is(.welcome-panel,.creator-note){pointer-events:auto}html[data-welcome-intro] :is(.welcome-panel,.creator-note)>*{opacity:1}}</style>
 <script>
 (()=>{try{const h=document.documentElement,q=new URLSearchParams(location.search);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.has('error')&&!q.has('error_code')&&!location.hash&&!document.hidden&&typeof Element.prototype.animate==='function'){
@@ -27,6 +10,12 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.h
 }}catch{}})();
 </script>
 <!-- welcome-intro:head:end -->
+  <script type="module" crossorigin src="/assets/welcome-ChtaBh-3.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/loading-shell-DfiG9drh.js">
+  <link rel="modulepreload" crossorigin href="/assets/preload-helper-CINbDLMJ.js">
+  <link rel="stylesheet" crossorigin href="/assets/loading-shell-BZPV_qn9.css">
+  <link rel="stylesheet" crossorigin href="/assets/tokens-components-Cwvf6xAt.css">
+  <link rel="stylesheet" crossorigin href="/assets/welcome-screen-BvJSw5NN.css">
 </head>
 <body><main class="fl-loading fl-ui2 welcome-screen" aria-labelledby="welcome-title">
 <header class="welcome-brand"><img src="/assets/star-black-DsvqVroe.svg" alt="">Featureland.</header>
@@ -82,20 +71,20 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.h
   const starStart=transform(sr,cx,cy,size/sr.width),starEnter=transform(sr,cx,cy,size/sr.width*.96);
   const brandScale=Math.min(1.7,Math.max(1.12,44/parseFloat(getComputedStyle(brand).fontSize)));
   const brandStart=transform(br,cx,cy+size*.40+25,brandScale);
-  const glide='cubic-bezier(.22,1,.36,1)';
+  const glide='cubic-bezier(.65,0,.25,1)';
   for(const el of [panel,note]){inertBefore.set(el,el.inert);el.inert=true}
   h.dataset.welcomeIntro='running';
-  animate(star,[{transform:starEnter,opacity:1,offset:0,easing:'ease-out'},{transform:starStart,opacity:1,offset:.12},{transform:starStart,opacity:1,offset:.35,easing:glide},{transform:'none',opacity:1,offset:1}],{duration:1650});
-  animate(brand,[{transform:brandStart,opacity:0,offset:0},{transform:brandStart,opacity:1,offset:.15},{transform:brandStart,opacity:1,offset:.35,easing:glide},{transform:'none',opacity:1,offset:1}],{duration:1650});
-  animate(brand.querySelector('img'),[{opacity:0},{opacity:0,offset:.36},{opacity:1,offset:.74},{opacity:1}],{duration:1650});
-  const reveal=(el,delay)=>animate(el,[{opacity:0,transform:'translate3d(0,18px,0)'},{opacity:1,transform:'none'}],{delay,duration:540,easing:glide});
-  for(const [selector,delay] of [['h1',900],['.welcome-intro',1020],['.welcome-login-reveal',1140],['.welcome-note',1220],['.guide-heading',1320],['.welcome-features',1400],['.welcome-preview',1460]])reveal(panel.querySelector(selector),delay);
-  [...note.children].forEach((el,i)=>reveal(el,1230+i*85));
+  animate(star,[{transform:starEnter,opacity:0,offset:0,easing:'ease-out'},{transform:starStart,opacity:1,offset:.12},{transform:starStart,opacity:1,offset:.59,easing:glide},{transform:'none',opacity:1,offset:1}],{duration:5000});
+  animate(brand,[{transform:brandStart,opacity:0,offset:0},{transform:brandStart,opacity:0,offset:.18,easing:'ease-out'},{transform:brandStart,opacity:1,offset:.38},{transform:brandStart,opacity:1,offset:.59,easing:glide},{transform:'none',opacity:1,offset:1}],{duration:5000});
+  animate(brand.querySelector('img'),[{opacity:0},{opacity:0,offset:.60},{opacity:1,offset:.92},{opacity:1}],{duration:5000});
+  const reveal=(el,delay)=>animate(el,[{opacity:0,transform:'translate3d(0,18px,0)'},{opacity:1,transform:'none'}],{delay,duration:1000,easing:'cubic-bezier(.2,.7,.25,1)'});
+  for(const [selector,delay] of [['h1',3250],['.welcome-intro',3420],['.welcome-login-reveal',3590],['.welcome-note',3710],['.guide-heading',3870],['.welcome-features',4020],['.welcome-preview',4100]])reveal(panel.querySelector(selector),delay);
+  [...note.children].forEach((el,i)=>reveal(el,3700+i*100));
   // Skip safely on interaction, resize, backgrounding, or a motion preference change.
   listen(window,'resize',finish,{once:true});listen(window,'pointerdown',finish,{capture:true,once:true});listen(window,'keydown',finish,{capture:true,once:true});listen(window,'wheel',finish,{passive:true,once:true});
   listen(document,'visibilitychange',()=>{if(document.hidden)finish()});
   listen(window,'pagehide',finish,{once:true});listen(reduce,'change',()=>{if(reduce.matches)finish()});
-  timer=setTimeout(finish,2300);
+  timer=setTimeout(finish,5400);
  }catch{finish()}
 })();
 </script>

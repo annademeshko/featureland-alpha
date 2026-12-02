@@ -22,7 +22,6 @@
 <!-- /Featureland social preview -->
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 <!-- welcome-intro:head:start -->
-<style>.welcome-brand{width:max-content;max-width:100%}html[data-welcome-intro=pending] :is(.welcome-star,.welcome-brand){visibility:hidden}html[data-welcome-intro] :is(.welcome-panel,.creator-note){pointer-events:none}html[data-welcome-intro] :is(.welcome-panel,.creator-note)>*{opacity:0}html[data-welcome-intro=running] :is(.welcome-star,.welcome-brand){will-change:transform}@media (prefers-reduced-motion:reduce){html[data-welcome-intro] :is(.welcome-star,.welcome-brand){visibility:visible}html[data-welcome-intro] :is(.welcome-panel,.creator-note){pointer-events:auto}html[data-welcome-intro] :is(.welcome-panel,.creator-note)>*{opacity:1}}</style>
 <script>
 (()=>{try{const h=document.documentElement,q=new URLSearchParams(location.search);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.has('error')&&!q.has('error_code')&&!location.hash&&!document.hidden&&typeof Element.prototype.animate==='function'){
@@ -37,9 +36,27 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.h
   <link rel="stylesheet" crossorigin href="/assets/loading-shell-DHzJylI6.css">
   <link rel="stylesheet" crossorigin href="/assets/tokens-components-Cwvf6xAt.css">
   <link rel="stylesheet" crossorigin href="/assets/welcome-screen-BvJSw5NN.css">
+<style>
+.welcome-brand{width:max-content;max-width:100%;margin-inline-start:max(0px,calc((100% - 1460px)/2));position:relative;z-index:4}
+.welcome-brand-wordmark{display:inline-block;transform-origin:center;white-space:nowrap}
+.welcome-brand img{flex:none}
+@media(min-width:901px){
+ .welcome-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"panel art" "panel note"}
+ .welcome-art .welcome-star{position:relative;top:calc(-1 * clamp(18px,3.5vh,32px))}
+ .creator-note{transform:translateY(var(--creator-guide-offset,0px))}
+}
+html[data-welcome-intro] :is(.welcome-panel,.creator-note){opacity:0;pointer-events:none}
+html[data-welcome-intro=pending] :is(.welcome-brand,.welcome-star){visibility:hidden}
+html[data-welcome-intro=running] .welcome-star{position:relative;z-index:3;will-change:transform}
+html[data-welcome-intro=running] .welcome-brand-wordmark{will-change:transform}
+@media(prefers-reduced-motion:reduce){
+ html[data-welcome-intro] :is(.welcome-brand,.welcome-star){visibility:visible}
+ html[data-welcome-intro] :is(.welcome-panel,.creator-note){opacity:1;pointer-events:auto}
+}
+</style>
 </head>
 <body><main class="fl-loading fl-ui2 welcome-screen" aria-labelledby="welcome-title">
-<header class="welcome-brand"><img src="/assets/star-black-DsvqVroe.svg" alt="">Featureland.</header>
+<header class="welcome-brand"><img src="/assets/star-black-DsvqVroe.svg" alt=""><span class="welcome-brand-wordmark">Featureland.</span></header>
 <div class="welcome-layout"><div class="welcome-art" aria-hidden="true"><div class="fl-loading-stage welcome-star" data-star-stage><div class="fl-loading-fallback"></div></div></div>
 <aside class="creator-note" aria-labelledby="creator-title"><h2 id="creator-title"><span class="creator-star" aria-hidden="true"></span>Пара слов от создателя</h2>
 <p>В какой-то момент мне захотелось создать свой маленький мир о дизайнерах. Кажется, я немного увлеклась.</p>
@@ -68,44 +85,54 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.h
 <script>
 (()=>{
  const h=document.documentElement;
+ // Align the creator section to the card itself, not its heading. Preserve grid flow and star position.
+ const guide=document.querySelector('.welcome-features'),creator=document.querySelector('.creator-note'),layout=document.querySelector('.welcome-layout'),desktop=matchMedia('(min-width:901px)');
+ if(guide&&creator&&layout){
+  let offset=0;
+  const align=()=>{
+   const next=desktop.matches?guide.getBoundingClientRect().top-creator.getBoundingClientRect().top+offset:0;
+   if(Math.abs(next-offset)>.05){offset=next;creator.style.setProperty('--creator-guide-offset',offset+'px')}
+  };
+  const resize=()=>{offset=0;creator.style.setProperty('--creator-guide-offset','0px');align()};
+  align();window.addEventListener('resize',resize,{passive:true});
+  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(align);for(const el of [layout,guide,creator,document.querySelector('.welcome-panel')])if(el)observer.observe(el)}
+  document.fonts?.ready.then(align);
+ }
  if(h.dataset.welcomeIntro!=='pending')return;
- const star=document.querySelector('.welcome-star'),brand=document.querySelector('.welcome-brand'),panel=document.querySelector('.welcome-panel'),note=document.querySelector('.creator-note');
- if(!star||!brand||!panel||!note){delete h.dataset.welcomeIntro;return}
+ const star=document.querySelector('.welcome-star'),brand=document.querySelector('.welcome-brand'),word=brand?.querySelector('.welcome-brand-wordmark'),icon=brand?.querySelector('img'),panel=document.querySelector('.welcome-panel'),note=document.querySelector('.creator-note');
+ if(!star||!word||!icon||!panel||!note){delete h.dataset.welcomeIntro;return}
  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),animations=[],listeners=[],inertBefore=new Map();
  let ended=false,timer;
  function listen(target,name,fn,options){target.addEventListener(name,fn,options);listeners.push(()=>target.removeEventListener(name,fn,options))}
  function finish(){
-  if(ended)return;ended=true;clearTimeout(timer);
-  delete h.dataset.welcomeIntro;
+  if(ended)return;ended=true;clearTimeout(timer);delete h.dataset.welcomeIntro;
   for(const a of animations)a.cancel();
   for(const [el,was] of inertBefore)el.inert=was;
   for(const remove of listeners)remove();
  }
- function animate(el,frames,options){if(el)animations.push(el.animate(frames,{fill:'both',...options}))}
+ function animate(el,frames,options){const a=el.animate(frames,{fill:'both',...options});animations.push(a);return a}
  try{
   if(reduce.matches||document.hidden){finish();return}
-  // FLIP: measure the real final grid positions once; animate only compositor transforms.
-  const sr=star.getBoundingClientRect(),br=brand.getBoundingClientRect(),w=h.clientWidth,ht=innerHeight;
-  if(!sr.width||!br.width){finish();return}
-  const size=Math.min(470,w*.72,ht*.56),cx=w/2,cy=ht*.43;
+  // FLIP: animate the real star and wordmark from one centered composition.
+  // Only transforms and opacity animate. No duplicate stars or canvas reparenting.
+  const sr=star.getBoundingClientRect(),wr=word.getBoundingClientRect(),w=h.clientWidth,ht=innerHeight;
+  if(!sr.width||!wr.width){finish();return}
+  const size=Math.min(440,w*.78,ht*.52),slot=size*.78,wordFont=Math.min(58,Math.max(34,w*.05)),wordScale=wordFont/parseFloat(getComputedStyle(word).fontSize),wordHeight=wr.height*wordScale,gap=12;
+  const top=(ht-(slot+gap+wordHeight))/2,cx=w/2;
   const transform=(r,x,y,scale)=>'translate3d('+(x-r.x-r.width/2)+'px,'+(y-r.y-r.height/2)+'px,0) scale('+scale+')';
-  const starStart=transform(sr,cx,cy,size/sr.width),starEnter=transform(sr,cx,cy,size/sr.width*.96);
-  const brandScale=Math.min(1.7,Math.max(1.12,44/parseFloat(getComputedStyle(brand).fontSize)));
-  const brandStart=transform(br,cx,cy+size*.40+25,brandScale);
-  const glide='cubic-bezier(.65,0,.25,1)';
+  const starStart=transform(sr,cx,top+slot/2,size/sr.width),wordStart=transform(wr,cx,top+slot+gap+wordHeight/2,wordScale);
   for(const el of [panel,note]){inertBefore.set(el,el.inert);el.inert=true}
   h.dataset.welcomeIntro='running';
-  animate(star,[{transform:starEnter,opacity:0,offset:0,easing:'ease-out'},{transform:starStart,opacity:1,offset:.12},{transform:starStart,opacity:1,offset:.59,easing:glide},{transform:'none',opacity:1,offset:1}],{duration:5000});
-  animate(brand,[{transform:brandStart,opacity:0,offset:0},{transform:brandStart,opacity:0,offset:.18,easing:'ease-out'},{transform:brandStart,opacity:1,offset:.38},{transform:brandStart,opacity:1,offset:.59,easing:glide},{transform:'none',opacity:1,offset:1}],{duration:5000});
-  animate(brand.querySelector('img'),[{opacity:0},{opacity:0,offset:.60},{opacity:1,offset:.92},{opacity:1}],{duration:5000});
-  const reveal=(el,delay)=>animate(el,[{opacity:0,transform:'translate3d(0,18px,0)'},{opacity:1,transform:'none'}],{delay,duration:1000,easing:'cubic-bezier(.2,.7,.25,1)'});
-  for(const [selector,delay] of [['h1',3250],['.welcome-intro',3420],['.welcome-login-reveal',3590],['.welcome-note',3710],['.guide-heading',3870],['.welcome-features',4020],['.welcome-preview',4100]])reveal(panel.querySelector(selector),delay);
-  [...note.children].forEach((el,i)=>reveal(el,3700+i*100));
-  // Skip safely on interaction, resize, backgrounding, or a motion preference change.
+  const move={delay:1450,duration:1450,easing:'cubic-bezier(.65,0,.24,1)'};
+  animate(star,[{transform:starStart},{transform:'none'}],move);
+  animate(word,[{transform:wordStart},{transform:'none'}],move);
+  // Reveal both text columns together as the moving elements approach their endpoints.
+  const reveal={delay:2350,duration:650,easing:'cubic-bezier(.2,.65,.3,1)'};
+  for(const el of [icon,panel,note])animate(el,[{opacity:0},{opacity:1}],reveal);
   listen(window,'resize',finish,{once:true});listen(window,'pointerdown',finish,{capture:true,once:true});listen(window,'keydown',finish,{capture:true,once:true});listen(window,'wheel',finish,{passive:true,once:true});
   listen(document,'visibilitychange',()=>{if(document.hidden)finish()});
   listen(window,'pagehide',finish,{once:true});listen(reduce,'change',()=>{if(reduce.matches)finish()});
-  timer=setTimeout(finish,5400);
+  timer=setTimeout(finish,3050);
  }catch{finish()}
 })();
 </script>

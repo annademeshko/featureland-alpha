@@ -29,6 +29,8 @@ export function createPlayerIntent(){
  const reset=()=>{anchor=null;signature='';lastRevision=null};
  function resolve({mode,live,ix,iz,keyboard,revision,yaw,velocity,run,dt}){
   const v=live.clone(),forward=v.clone().set(Math.sin(yaw),0,Math.cos(yaw));
+  // Default desktop: a direction is relative to the visible camera, not previous motion or hero yaw.
+  if(mode==='follow'&&keyboard){reset();const f=live.clone(),right=v.clone().set(-f.z,0,f.x);return {vector:f.multiplyScalar(iz).addScaledVector(right,ix),reverse:false,directed:false,turn:0,active:!!(ix||iz)}}
   if(mode==='directional'&&keyboard){
    reset();const turn=ix,angle=yaw-turn*(iz?(run?1.65:2.05):2.5)*dt;
    return {vector:v.set(Math.sin(angle),0,Math.cos(angle)).multiplyScalar(iz),reverse:iz<0,directed:true,yaw:angle,turn,active:!!(ix||iz)};

@@ -5,7 +5,7 @@ import {Grid,findNode} from './navigation-bublik-v11.js';
 import {prepareAvatar,avatarClips,findMixamo} from './avatar-adapter-v08.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion();
 // Shared desktop locomotion contract (same user-facing speeds as Bublik and Hub).
-const WALK_SPEED=1.9,RUN_SPEED=4.15,ROUTE_SPEED=2.0,USER_ROUTE_SPEED=3.65;
+const WALK_SPEED=1.9,RUN_SPEED=3.8,ROUTE_SPEED=2.0,USER_ROUTE_SPEED=3.65;
 const gaitNames=['Walking','Running'];
 export function createHero({scene,gltf,avatar,nav,camera,getCamera=()=>camera,getHeadingRevision=()=>null,canvas,obstacles=[],agents=()=>[],floorHeight=null}){
  let grid=new Grid(nav);const root=new THREE.Group();root.name='Featureland player';scene.add(root);
@@ -129,7 +129,12 @@ export function createHero({scene,gltf,avatar,nav,camera,getCamera=()=>camera,ge
    route=[];routeGoal=null;routeCruise=0;routeRetries=0;backMotion=intent.reverse;directedMotion=intent.directed;
    if(directedMotion)root.rotation.y=intent.yaw;
    const intensity=keyboard?1:Math.min(1,v.length());v.normalize().multiplyScalar((backMotion?1:run?RUN_SPEED:WALK_SPEED)*intensity);
-   if(directedMotion&&v.lengthSq()<.001){velocity.set(0,0,0)}else{const accelerating=v.lengthSq()>velocity.lengthSq(),rate=accelerating?(run?10:15):19;velocity.lerp(v,1-Math.exp(-rate*dt));move(velocity.x*dt,velocity.z*dt,true);}
+   if(directedMotion&&v.lengthSq()<.001){velocity.set(0,0,0)}else{
+    const accelerating=v.lengthSq()>velocity.lengthSq(),rate=accelerating?(run?10:15):19;
+    if(preference.mode==='follow'&&keyboard){const speed=THREE.MathUtils.lerp(velocity.length(),v.length(),1-Math.exp(-rate*dt));velocity.copy(v).normalize().multiplyScalar(speed)}
+    else velocity.lerp(v,1-Math.exp(-rate*dt));
+    move(velocity.x*dt,velocity.z*dt,true);
+   }
   }else if(route.length){
    backMotion=directedMotion=false;velocity.set(0,0,0);
    let remaining=0,prior=root.position;for(const p of route){remaining+=Math.hypot(p.x-prior.x,p.z-prior.z);prior=p}
@@ -148,7 +153,7 @@ export function createHero({scene,gltf,avatar,nav,camera,getCamera=()=>camera,ge
     if(distance<step-1e-5)break;if(step>=l-1e-5)route.shift();
    }
    if(!route.length){routeGoal=null;routeCruise=0;routeRetries=0}else if(!advanced){replan+=dt;if(replan>.65){const goal=routeGoal;route=[];routeGoal=null;routeCruise=0;if(goal&&(!goal.user||++routeRetries<=2))walkTo(goal.x,goal.z,{user:goal.user,y:goal.y,retry:true})}}else replan=0;
-  }else if(velocity.lengthSq()>.0064){
+  }else if(preference.mode==='follow'){velocity.set(0,0,0);backMotion=directedMotion=false;}else if(velocity.lengthSq()>.0064){
    velocity.multiplyScalar(Math.exp(-23*dt));if(velocity.lengthSq()>.0064)move(velocity.x*dt,velocity.z*dt,true);else velocity.set(0,0,0)
   }else velocity.set(0,0,0);
  }else{backMotion=directedMotion=false;velocity.set(0,0,0);if(target)face(target,dt)}

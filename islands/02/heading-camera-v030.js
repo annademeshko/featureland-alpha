@@ -1,16 +1,18 @@
 import * as T from 'three';
+import {createSoftFollowYaw} from './camera-input-v030.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),damp=(k,dt)=>1-Math.exp(-k*Math.min(.1,dt));
 // Adapted from cinematic-camera-v56.js: same optical framing, stable player-relative orbit,
 // triangle-aware near-plane clearance, slow obstacle-release and independent smoothing.
 export function createCampusCamera(canvas,sweep){
  const camera=new T.PerspectiveCamera(58,1,.055,160),focus=V(),pivot=V(),smooth=V(),heading=V(),desired=V();
  let yaw=Math.PI,initialized=false,drag=null,clearance=4.35,stable=4.35,manualHold=0,orbitRevision=0,centerRequested=false;const keys=new Set();let activeInput=()=>false;
- const angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+ const angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),softFollow=createSoftFollowYaw();
  function resize(w,h){camera.aspect=w/Math.max(1,h);camera.fov=camera.aspect<.8?62:58;camera.updateProjectionMatrix()}
- function reset(){initialized=false;drag=null;manualHold=0;keys.clear();centerRequested=false;orbitRevision++}
+ function reset(){softFollow.reset();initialized=false;drag=null;manualHold=0;keys.clear();centerRequested=false;orbitRevision++}
  function update(hero,dt,location,obstacles,active=true){if(!hero||!active)return;const p=hero.root.position,fresh=!initialized,stableDesktop=hero.controlMode==='follow';if(fresh){yaw=hero.root.rotation.y;smooth.copy(p);initialized=true}else{smooth.x=T.MathUtils.lerp(smooth.x,p.x,damp(11,dt));smooth.z=T.MathUtils.lerp(smooth.z,p.z,damp(11,dt));smooth.y=T.MathUtils.lerp(smooth.y,p.y,damp(5.0,dt))}
  if(!fresh){manualHold=Math.max(0,manualHold-dt);if(activeInput()&&!document.querySelector('dialog[open]')){const side=+(keys.has('KeyL'))-+(keys.has('KeyJ'));if(side){yaw-=side*1.65*Math.min(.10,dt);manualHold=.75;orbitRevision++}if(centerRequested){centerRequested=false;yaw=hero.root.rotation.y;manualHold=.35;orbitRevision++}}else{keys.clear();centerRequested=false}if(hero.controlMode==='directional'&&!drag&&manualHold===0){const error=angle(hero.root.rotation.y,yaw);yaw+=T.MathUtils.clamp(error*damp(3.2,dt),-1.65*dt,1.65*dt)}}
- heading.set(Math.sin(yaw),0,Math.cos(yaw));const mobile=camera.aspect<.8,indoor=location==='interior',dist=indoor?(mobile?3.05:2.75):(mobile?4.7:4.35),height=indoor?1.72:(mobile?2.35:2.10);
+ if(stableDesktop&&!fresh){const moving=(hero.manualSteering||!!hero.navigationTarget)&&(hero.state?.speed??0)>.16;yaw=softFollow.step(yaw,hero.root.rotation.y,moving,dt,!!drag||manualHold>0||!activeInput())}else softFollow.reset();
+ heading.set(Math.sin(yaw),0,Math.cos(yaw));const mobile=camera.aspect<.8,indoor=location==='interior',dist=indoor?(mobile?3.05:2.75):(mobile?4.7:stableDesktop?5.15:4.35),height=indoor?1.72:(mobile?2.35:stableDesktop?2.8:2.10);
  pivot.copy(smooth).add(V(0,1.22,0));desired.copy(smooth).addScaledVector(heading,-dist).add(V(0,height,0));
  // If the wall is immediately behind the player, prefer a clear shoulder angle.
  let allowed=sweep(pivot,desired);if(indoor&&!stableDesktop&&allowed<1.55){const initial=allowed,side=V(-heading.z,0,heading.x);for(const sign of [-1,1]){const candidate=smooth.clone().addScaledVector(heading,-dist*.48).addScaledVector(side,sign*dist*.82).add(V(0,height,0)),safe=sweep(pivot,candidate);if(safe>allowed+.18&&safe>initial+.25){allowed=safe;desired.copy(candidate)}}}

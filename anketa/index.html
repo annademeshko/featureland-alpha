@@ -70,10 +70,12 @@ header{flex:none;margin-bottom:clamp(16px,3vh,32px)}
 /* Disabled primary action uses a neutral state, not a faded lime action. */
 #next:disabled{background:#e2dfe6;color:#77717f;border-color:#e2dfe6;opacity:1;box-shadow:none;transform:none;cursor:default}
 .step[data-step="0"] input:focus-visible{outline:2px solid var(--violet);outline-offset:-2px;box-shadow:inset 0 0 0 1px var(--violet)}
+
+#saveStatus[hidden]{display:none!important}#saveStatus:not([hidden]):before{background:#a13d44}
 </style>
 </head>
 <body><main class="shell">
-<header><div class="brand"><img src="./star-black.svg" alt="">Featureland.</div><span class="save" id="saveStatus" role="status">Локальный черновик</span></header>
+<header><div class="brand"><img src="./star-black.svg" alt="">Featureland.</div><span class="save" id="saveStatus" role="status" hidden></span></header>
 <div class="layout">
 <aside class="intro"><h1>У каждого<br>своя <em>фича.</em></h1><p class="lead">Расскажи о себе. Из твоих любимых вещей, историй и увлечений мы придумаем три концепции твоего острова.</p><nav aria-label="Шаги анкеты"><ol class="nav" id="nav"></ol></nav><p class="aside-note">5 шагов · примерно 5–10 минут<br></p></aside>
 <section class="panel" aria-label="Анкета будущего героя"><div class="progress-head"><span class="meta" id="stepCounter">Шаг 01 / 05</span><span class="meta" id="stepName"></span></div><div class="progress" id="progress" aria-hidden="true"></div>
@@ -101,7 +103,7 @@ header{flex:none;margin-bottom:clamp(16px,3vh,32px)}
 <p class="local-note">Черновик хранится в браузере. При отправке ответы и уменьшенные копии фото передаются создателю Featureland через Supabase и Telegram; они не публикуются автоматически. Защита от спама — Cloudflare Turnstile. При диктовке браузер может использовать свой сервис распознавания. Не добавляй чужие фото без разрешения. Для удаления отправленной анкеты напиши создателю Featureland.</p><p class="error" id="consentError" hidden>Подтверди разрешение на подготовку концепций.</p><div id="challengeBox" aria-label="Защита от спама"></div><p id="deliveryStatus" class="hint" role="status" aria-live="polite"></p><div class="complete" id="complete" role="status" hidden></div><button type="button" class="btn ghost" id="exportBackup">Скачать копию анкеты</button></section>
 </div><div class="voice-status" id="voiceStatus" role="status" aria-live="polite"></div><div class="foot"><button type="button" class="btn ghost" id="back"><span class="arrow">←</span> Назад</button><span class="hint" id="footHint">Три обязательных поля</span><div class="actions"><button type="button" class="btn ghost" id="skip" hidden>Пропустить</button><button type="submit" class="btn primary" id="next" disabled>Дальше <span class="arrow">→</span></button></div></div>
 </form></section></div>
-<footer class="footer"><span>Featureland · анкета</span><button type="button" id="clear">Удалить черновик</button></footer>
+
 </main>
 <script>
 'use strict';
@@ -172,7 +174,7 @@ function renderWorlds(){for(const [key,title,alt] of scenes){const b=document.cr
 function snapshot(){return{version:1,step,furthest,fields:Object.fromEntries(fields.map(x=>[x.name,x.value])),photos,selected,consent:$('#consent').checked,delivery}}
 function openDB(){return new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(Error('Unavailable'));const req=indexedDB.open('featureland-questionnaire-local-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('draft');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Blocked'))})}
 function store(mode,action){return new Promise((resolve,reject)=>{const tx=db.transaction('draft',mode),req=action(tx.objectStore('draft'));tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-function persist(){if(!ready)return;if(!db){$('#saveStatus').textContent='Черновик не сохраняется';return}const data=structuredClone(snapshot());persistChain=persistChain.catch(()=>{}).then(()=>store('readwrite',s=>s.put(data,'current'))).then(()=>{$('#saveStatus').textContent='Черновик сохранён'}).catch(()=>{$('#saveStatus').textContent='Не удалось сохранить черновик'})}
+function saveError(message=''){const el=$('#saveStatus');el.textContent=message;el.hidden=!message}function persist(){if(!ready)return;if(!db){saveError('Не удалось сохранить ответы в браузере');return}const data=structuredClone(snapshot());persistChain=persistChain.catch(()=>{}).then(()=>store('readwrite',s=>s.put(data,'current'))).then(()=>saveError()).catch(()=>saveError('Не удалось сохранить ответы в браузере'))}
 function requiredComplete(){return ['name','contact','links'].every(id=>Boolean(document.getElementById(id).value.trim()))}
 function refreshNext(){const blocked=!ready||uploading>0||sending;$('#next').disabled=blocked||(step===0&&!requiredComplete())||(step===4&&(!requiredComplete()||!$('#consent').checked||Boolean(delivery)));if(step===0){$$('#nav button').forEach((b,k)=>{b.disabled=k>furthest||blocked||(k>0&&!requiredComplete())})}}
 function validate(){let first=null;for(const id of ['name','contact','links']){const el=$('#'+id),bad=!el.value.trim();el.setAttribute('aria-invalid',String(bad));$('#'+id+'Error').hidden=!bad;if(bad&&!first)first=el}if(first){first.focus();return false}return true}
@@ -198,7 +200,7 @@ function mountDeliveryChallenge(){if(challengeWidget!==null||challengeLoading)re
 function resetDeliveryChallenge(){challengeToken='';try{if(challengeWidget!==null)window.turnstile.reset(challengeWidget)}catch{}}
 async function preparePhoto(file){const im=await new Promise((resolve,reject)=>{const x=new Image();x.onload=()=>resolve(x);x.onerror=()=>reject(Error('PHOTO'));x.src=file.data});
  if(!im.naturalWidth||!im.naturalHeight)throw Error('PHOTO');let size=1600;for(let pass=0;pass<5;pass++){const ratio=Math.min(1,size/Math.max(im.naturalWidth,im.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(im.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(im.naturalHeight*ratio));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.8-pass*.09).split(',')[1];if(data&&data.length<=426668)return data;size=Math.floor(size*.7)}throw Error('PHOTO')}
-function lockDelivery(lock){sending=lock;$('#back').disabled=lock;$('#clear').disabled=lock;$('#exportBackup').disabled=lock;$('#consent').disabled=lock;fields.forEach(el=>el.readOnly=lock);document.querySelectorAll('.nav button,.summary-row button,.mic').forEach(b=>{if(lock)b.disabled=true;else b.disabled=b.closest('.nav')?Array.from($('#nav').children).indexOf(b.closest('li'))>furthest:false});refreshDelivery()}
+function lockDelivery(lock){sending=lock;$('#back').disabled=lock;$('#exportBackup').disabled=lock;$('#consent').disabled=lock;fields.forEach(el=>el.readOnly=lock);document.querySelectorAll('.nav button,.summary-row button,.mic').forEach(b=>{if(lock)b.disabled=true;else b.disabled=b.closest('.nav')?Array.from($('#nav').children).indexOf(b.closest('li'))>furthest:false});refreshDelivery()}
 async function submitQuestionnaire(){
  if(sending||delivery)return;
  if(['name','contact','links'].some(id=>!document.getElementById(id).value.trim())){show(0);validate();return}
@@ -216,6 +218,6 @@ $('#exportBackup').onclick=download;
 $('#form').addEventListener('submit',e=>{e.preventDefault();if(!ready||uploading||sending||$('#next').disabled)return;if(step===0&&!validate())return;step===4?submitQuestionnaire():show(step+1)});
 $('#back').onclick=()=>{if(ready&&!uploading)show(step-1)};$('#skip').onclick=()=>{if(ready&&!uploading)show(step+1)};
 fields.forEach(el=>el.addEventListener('input',()=>{if(el.required){el.setAttribute('aria-invalid','false');$('#'+el.id+'Error').hidden=true}if(!delivery)$('#complete').hidden=true;refreshNext();persist()}));fields.forEach(el=>el.addEventListener('change',refreshNext));window.addEventListener('pageshow',refreshNext);$('#consent').addEventListener('change',()=>{$('#consentError').hidden=true;if(!delivery)$('#complete').hidden=true;refreshNext();persist()});
-$('#clear').onclick=async()=>{stopVoice();if(!ready||uploading||sending||!confirm('Удалить все ответы и фотографии из этого браузера?'))return;await persistChain;try{if(db)await store('readwrite',s=>s.delete('current'))}catch{$('#saveStatus').textContent='Не удалось удалить черновик';return}fields.forEach(el=>el.value='');$('#consent').checked=false;photos={};selected=[];furthest=0;delivery=null;resetDeliveryChallenge();$('#deliveryStatus').textContent='';$('#worlds').replaceChildren();renderWorlds();renderMuseum();$('#complete').hidden=true;$('#consentError').hidden=true;show(0);$('#saveStatus').textContent='Черновик очищен'};
-(async()=>{try{db=await openDB();const saved=await store('readonly',s=>s.get('current'));if(saved?.version===1){fields.forEach(el=>el.value=saved.fields?.[el.name]||'');photos=saved.photos||{};selected=saved.selected||[];$('#consent').checked=!!saved.consent;delivery=saved.delivery||null;step=Number(saved.step)||0;furthest=Number(saved.furthest)||step}}catch{$('#saveStatus').textContent='Черновик не сохраняется'}finally{renderMuseum();renderWorlds();ready=true;show(step,false)}})();
+
+(async()=>{try{db=await openDB();const saved=await store('readonly',s=>s.get('current'));if(saved?.version===1){fields.forEach(el=>el.value=saved.fields?.[el.name]||'');photos=saved.photos||{};selected=saved.selected||[];$('#consent').checked=!!saved.consent;delivery=saved.delivery||null;step=Number(saved.step)||0;furthest=Number(saved.furthest)||step}}catch{saveError('Не удалось восстановить ответы из браузера')}finally{renderMuseum();renderWorlds();ready=true;show(step,false)}})();
 </script></body></html>

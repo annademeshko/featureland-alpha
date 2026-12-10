@@ -9,4 +9,4 @@ export function entranceFree(x,z){
  if(z<front||z>back)return false;
  const dx=Math.max(0,Math.abs(x)-(w-r)),dz=Math.max(0,front+r-z,z-(back-r));return dx*dx+dz*dz<=r*r;
 }
-export const entranceObstacles=[[-2.29,-1.43,22.07,22.93],[1.43,2.29,22.07,22.93],...[-1,1].flatMap(k=>[21.12,25.10].map(z=>[k*2.77-.11,k*2.77+.11,z-.11,z+.11]))];
+export const entranceObstacles=[[-1.637,-1.019,21.928,23.072],[1.019,1.637,21.928,23.072],...[-1,1].flatMap(k=>[21.12,25.10].map(z=>[k*2.77-.11,k*2.77+.11,z-.11,z+.11]))];

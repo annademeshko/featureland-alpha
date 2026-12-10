@@ -45,16 +45,16 @@ export function createHero({scene,gltf,avatar,nav,camera,getCamera=()=>camera,ge
   let plan;try{const nodes=grid.route(a,b,false);plan=nodes?grid.fromPosition(nodes,root.position).map(n=>{const p=grid.point(n);return [p.x,p.z]}):null}finally{grid.blocked=old}
   if(!plan)return null;plan.push([x,z]);return plan.filter((p,i)=>!i||Math.hypot(p[0]-plan[i-1][0],p[1]-plan[i-1][1])>.008);
  }
- function portalMove(x,z,dt){
-  dt=Math.max(0,Math.min(.065,dt));const p=root.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),desired=Math.atan2(dx,dz);
-  if(d<.012)return {reached:true,moved:0,turning:false,error:0,position:p.toArray(),yaw:root.rotation.y};
+ function portalMove(x,z,dt,finalYaw){
+  dt=Math.max(0,Math.min(.065,dt));const p=root.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),arrived=d<.012,final=Number.isFinite(finalYaw),desired=arrived&&final?finalYaw:Math.atan2(dx,dz);
+  if(arrived&&!final)return {reached:true,moved:0,turning:false,error:0,position:p.toArray(),yaw:root.rotation.y};
   let error=Math.atan2(Math.sin(desired-root.rotation.y),Math.cos(desired-root.rotation.y));
   root.rotation.y+=THREE.MathUtils.clamp(error*(1-Math.exp(-14*dt)),-6*dt,6*dt);
-  error=Math.atan2(Math.sin(desired-root.rotation.y),Math.cos(desired-root.rotation.y));const turning=Math.abs(error)>.10;
-  const before=p.clone();if(!turning){const step=Math.min(d,1.65*dt);move(dx/d*step,dz/d*step,false)}
+  error=Math.atan2(Math.sin(desired-root.rotation.y),Math.cos(desired-root.rotation.y));const turning=Math.abs(error)>(arrived&&final?.035:.10);
+  const before=p.clone();if(!turning&&!arrived){const step=Math.min(d,1.65*dt);move(dx/d*step,dz/d*step,false)}
   const moved=Math.hypot(p.x-before.x,p.z-before.z);play(moved>.0001?'Walking':'Idle');mixer.update(dt);
   state.position=p.toArray();state.mode=mode;root.updateMatrixWorld(true);
-  return {reached:Math.hypot(x-p.x,z-p.z)<.012,moved,turning,error,position:p.toArray(),yaw:root.rotation.y};
+  return {reached:Math.hypot(x-p.x,z-p.z)<.012&&(!final||Math.abs(Math.atan2(Math.sin(finalYaw-root.rotation.y),Math.cos(finalYaw-root.rotation.y)))<=.035),moved,turning,error,position:p.toArray(),yaw:root.rotation.y};
  }
  function face(p,dt){const a=Math.atan2(p.x-root.position.x,p.z-root.position.z),d=Math.atan2(Math.sin(a-root.rotation.y),Math.cos(a-root.rotation.y));root.rotation.y+=d*(1-Math.exp(-16*dt));}
  function update(dt){if(document.querySelector('dialog[open]')){clear();route=[];routeGoal=null;play('Idle');mixer.update(Math.min(.06,Math.max(0,dt)));return}dt=Math.min(.12,Math.max(0,dt));let moving=false,run=false;for(let i=0;i<bones.length;i++)if(bones[i]&&authored[i])bones[i].quaternion.copy(authored[i]);

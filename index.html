@@ -22,6 +22,7 @@
 <!-- /Featureland social preview -->
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 <!-- welcome-intro:head:start -->
+<style>.welcome-brand{z-index:4;width:max-content;max-width:100%;margin-inline-start:max(0px,50% - 730px);position:relative}.welcome-brand-wordmark{transform-origin:50%;white-space:nowrap;display:inline-block}.welcome-brand img{flex:none}@media (width>=901px){.welcome-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"panel art""panel note"}.welcome-art .welcome-star{position:relative;top:calc(-1*clamp(18px,3.5vh,32px))}.creator-note{transform:translateY(var(--creator-guide-offset,0px))}}html[data-welcome-intro] :is(.welcome-panel,.creator-note){opacity:0;pointer-events:none}html[data-welcome-intro=pending] :is(.welcome-brand,.welcome-star){visibility:hidden}html[data-welcome-intro=running] .welcome-star{z-index:3;will-change:transform;position:relative}html[data-welcome-intro=running] .welcome-brand-wordmark{will-change:transform}@media (prefers-reduced-motion:reduce){html[data-welcome-intro] :is(.welcome-brand,.welcome-star){visibility:visible}html[data-welcome-intro] :is(.welcome-panel,.creator-note){opacity:1;pointer-events:auto}}</style>
 <script>
 (()=>{try{const h=document.documentElement,q=new URLSearchParams(location.search);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.has('error')&&!q.has('error_code')&&!location.hash&&!document.hidden&&typeof Element.prototype.animate==='function'){
@@ -30,31 +31,12 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.h
 }}catch{}})();
 </script>
 <!-- welcome-intro:head:end -->
-  <script type="importmap">{"imports":{"/assets/alpha-browser-entry-BQ8ZkrAA.js":"/assets/alpha-browser-entry-profile-cloud-20261202.js","/assets/game-account-context-DMLhCIq2.js":"/assets/game-account-context-profile-cloud-20261202.js","/assets/world-ui-CfeHoiMJ.js":"/assets/world-ui-profile-cloud-20261202.js"}}</script>
-  <script type="module" crossorigin src="/assets/welcome-CY_hKtQu.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/loading-shell-w7X2GeTe.js">
-  <link rel="modulepreload" crossorigin href="/assets/preload-helper-CINbDLMJ.js">
+  <script type="module" crossorigin src="/assets/welcome-C0n94i8w.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="/assets/preload-helper-C5mq8HL-.js">
+  <link rel="stylesheet" crossorigin href="/assets/tokens-components-B8lf_Pkf.css">
   <link rel="stylesheet" crossorigin href="/assets/loading-shell-DHzJylI6.css">
-  <link rel="stylesheet" crossorigin href="/assets/tokens-components-Cwvf6xAt.css">
   <link rel="stylesheet" crossorigin href="/assets/welcome-screen-BvJSw5NN.css">
-<style>
-.welcome-brand{width:max-content;max-width:100%;margin-inline-start:max(0px,calc((100% - 1460px)/2));position:relative;z-index:4}
-.welcome-brand-wordmark{display:inline-block;transform-origin:center;white-space:nowrap}
-.welcome-brand img{flex:none}
-@media(min-width:901px){
- .welcome-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"panel art" "panel note"}
- .welcome-art .welcome-star{position:relative;top:calc(-1 * clamp(18px,3.5vh,32px))}
- .creator-note{transform:translateY(var(--creator-guide-offset,0px))}
-}
-html[data-welcome-intro] :is(.welcome-panel,.creator-note){opacity:0;pointer-events:none}
-html[data-welcome-intro=pending] :is(.welcome-brand,.welcome-star){visibility:hidden}
-html[data-welcome-intro=running] .welcome-star{position:relative;z-index:3;will-change:transform}
-html[data-welcome-intro=running] .welcome-brand-wordmark{will-change:transform}
-@media(prefers-reduced-motion:reduce){
- html[data-welcome-intro] :is(.welcome-brand,.welcome-star){visibility:visible}
- html[data-welcome-intro] :is(.welcome-panel,.creator-note){opacity:1;pointer-events:auto}
-}
-</style>
 </head>
 <body><main class="fl-loading fl-ui2 welcome-screen" aria-labelledby="welcome-title">
 <header class="welcome-brand"><img src="/assets/star-black-DsvqVroe.svg" alt=""><span class="welcome-brand-wordmark">Featureland.</span></header>
@@ -68,7 +50,7 @@ html[data-welcome-intro=running] .welcome-brand-wordmark{will-change:transform}
 </aside>
 <section class="welcome-panel">
 <h1 id="welcome-title">У каждого<br>своя <span>фича.</span></h1>
-<p class="welcome-intro">Интерактивная вселенная дизайн-сообщества.<br>Исследуй миры, находи секреты, создавай артефакты и&nbsp;собирай коллекции.</p>
+<p class="welcome-intro">Интерактивная вселенная дизайн-сообщества. Исследуй миры, находи секреты, создавай артефакты и собирай коллекции.</p>
 <div class="welcome-login-reveal"><button type="button" class="ui2-pill ui2-primary welcome-login" id="welcome-login" disabled aria-busy="true"><span>Войти через Telegram</span></button></div>
 <p class="welcome-note">Войди, чтобы начать путешествие.</p>
 <h2 class="guide-heading">Твой путеводитель по игре</h2>

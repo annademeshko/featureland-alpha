@@ -1,0 +1,13 @@
+import {GLTFLoader as BaseGLTFLoader} from './vendor/three/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from './meshopt_decoder.module.js';
+const PACKED=Object.freeze({"/models/shared-gateway/arch.glb":"/models/shared-gateway/arch-exact-6d43664a24f8.glb","/production/c3-art-campus-v006/campus-v016-architecture-preview.glb":"/production/c3-art-campus-v006/campus-v016-architecture-preview-exact-76e9d7e9a2b5.glb","/worlds/campus/campus-v016-architecture-preview.glb":"/worlds/campus/campus-v016-architecture-preview-exact-76e9d7e9a2b5.glb","/production/c3-art-campus-v006/runtime-design-review/orbit.glb":"/production/c3-art-campus-v006/runtime-design-review/orbit-exact-d5f00c79b0c4.glb","/worlds/campus/runtime-design-review/orbit.glb":"/worlds/campus/runtime-design-review/orbit-exact-d5f00c79b0c4.glb","/production/lisa-art-recovery/runtime-web/architecture.glb":"/production/lisa-art-recovery/runtime-web/architecture-exact-0c62cfcb0c41.glb","/production/lisa-art-recovery/runtime-web/print.glb":"/production/lisa-art-recovery/runtime-web/print-selected-exact-db2c473a4490.glb","/production/lisa-art-recovery/runtime-web/lisa-design-desk-rug.glb":"/production/lisa-art-recovery/runtime-web/lisa-design-desk-rug-exact-13cbf57d4c87.glb","/production/lisa-art-recovery/runtime-web/nostalgia-polished-exhibits-final.glb":"/production/lisa-art-recovery/runtime-web/nostalgia-polished-exhibits-final-exact-1fe7072aaa69.glb","/production/lisa-art-recovery/runtime-web/nostalgia-polished-stage-dedup.glb":"/production/lisa-art-recovery/runtime-web/nostalgia-polished-stage-dedup-exact-7db634b78e20.glb","/production/lisa-art-recovery/runtime-web/candy-workshop-textured.glb":"/production/lisa-art-recovery/runtime-web/candy-workshop-textured-exact-a96da4402c92.glb","/production/lisa-art-recovery/runtime-web/candy-charms-textured.glb":"/production/lisa-art-recovery/runtime-web/candy-charms-textured-exact-90ee5a1645a6.glb","/islands/02/sergey-character-v37.glb":"/islands/02/sergey-character-v37-exact-c4a156fdbc5e.glb","/islands/02/hat-monument-v02.glb":"/islands/02/hat-monument-v02-exact-b533b6d46bd1.glb"});
+export function packedModelURL(url){
+ const source=new URL(url,document.baseURI);
+ if(source.origin!==location.origin||!Object.hasOwn(PACKED,source.pathname))return url;
+ const target=new URL(PACKED[source.pathname],source.origin);
+ target.search=source.search;target.hash=source.hash;return target.href;
+}
+export class GLTFLoader extends BaseGLTFLoader{
+ constructor(manager){super(manager);this.setMeshoptDecoder(MeshoptDecoder);}
+ load(url,...args){return super.load(packedModelURL(url),...args);}
+}

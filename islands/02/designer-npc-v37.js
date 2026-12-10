@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {GLTFLoader} from './vendor/three/examples/jsm/loaders/GLTFLoader.js';
+import {GLTFLoader} from './packed-runtime-loader.js';
 import {Grid} from './navigation-bublik-v11.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion();
 const clamp=T.MathUtils.clamp;

@@ -33,8 +33,8 @@ function pause(){revision++;pending=false;audio.pause();save();paint()}
 async function resume(){if(!permitted()||pending||!audio.paused)return;ensure();pending=true;const id=++revision;paint();try{await audio.play();if(id!==revision)return;blocked=false;notice();if(!permitted())pause()}catch(e){if(id===revision){blocked=e?.name==='NotAllowedError';if(!blocked){wanted=false;notice('Не удалось воспроизвести трек.');save()}}}finally{if(id===revision)pending=false;paint()}}
 function switchTrack(n){pause();index=(n+tracks.length)%tracks.length;position=0;loaded=false;audio.removeAttribute('src');audio.load();blocked=false;notice();save();paint();if(wanted)resume()}
 function align(){const t=telegram.getBoundingClientRect(),c=document.querySelector('#viewport .controls')?.getBoundingClientRect();const room=t.right+9+44<=Math.min(innerWidth-8,c&&Math.abs(c.bottom-t.bottom)<55?c.left-8:innerWidth-8);button.classList.toggle('is-above',!room);if(panel.hidden)return;const r=button.getBoundingClientRect(),w=panel.offsetWidth||336;panel.style.setProperty('--rf-left',Math.max(12,Math.min(innerWidth-w-12,r.right-w))+'px');panel.style.setProperty('--rf-bottom',Math.max(12,innerHeight-r.top+10)+'px')}
-function toggle(open,focus=false){if(open&&(loading()||unavailable()||button.hidden))return;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Скрыть радио Featureland FM':'Открыть радио Featureland FM');if(open){align();paint()}else if(focus)button.focus({preventScroll:true})}
-function sync(){if(loading()||unavailable())toggle(false);button.hidden=loading();align();if(!permitted()){if(!audio.paused||pending)pause();else paint()}else if(!blocked)resume()}
+function toggle(open,focus=false){if(open&&(loading()||unavailable()||button.hidden))return;if(panel.hidden===!open)return;panel.hidden=!open;button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Скрыть радио Featureland FM':'Открыть радио Featureland FM');if(open){align();paint()}else if(focus)button.focus({preventScroll:true})}
+function sync(){const busy=loading();if(busy||unavailable())toggle(false);if(button.hidden!==busy){button.hidden=busy;if(!busy)align()}if(!permitted()){if(!audio.paused||pending)pause();else paint()}else if(!blocked)resume()}
 button.addEventListener('click',()=>toggle(panel.hidden));$('.fl-radio-close').addEventListener('click',()=>toggle(false,true));
 playButton.addEventListener('click',()=>{if(!sound()){notice('Включите звук в настройках игры.');return}if(!audio.paused||pending){wanted=false;pause();return}wanted=true;blocked=false;save();resume()});
 $('[data-prev]').addEventListener('click',()=>switchTrack(index-1));$('[data-next]').addEventListener('click',()=>switchTrack(index+1));
@@ -44,12 +44,23 @@ audio.addEventListener('ended',()=>{position=0;switchTrack(index+1)});
 audio.addEventListener('error',()=>{if(!loaded)return;wanted=false;pending=false;notice('Трек недоступен. Переключите композицию.');save();paint()});
 for(const event of ['playing','pause','durationchange','timeupdate','seeked'])audio.addEventListener(event,()=>{paint();if(event==='timeupdate'&&Date.now()-lastSaved>3000)save()});
 for(const track of tracks){const line=document.createElement('div');line.className='fl-radio-credit';line.append(document.createTextNode(track.title+' — '+track.artist+' · '));for(const [label,url] of [['Источник',track.source],['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/']]){const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';line.append(a,document.createTextNode(' '))}line.append(document.createTextNode('· AAC-кодирование'));$('[data-credits]').append(line)}
-for(const root of [panel,button])for(const event of ['pointerdown','pointerup','click','dblclick','wheel','keyup','keydown'])root.addEventListener(event,e=>e.stopPropagation());
+// The world owns movement key releases, even after focus moves to radio controls.
+// Keep native button activation and slider editing local, not WASD or game shortcuts.
+for(const root of [panel,button]){
+ for(const event of ['pointerdown','click','dblclick','wheel'])root.addEventListener(event,e=>e.stopPropagation());
+ root.addEventListener('keydown',e=>{
+  const target=e.target;
+  const activation=(e.key===' '||e.key==='Enter')&&target.closest?.('button,summary,a');
+  const adjustment=target===volume&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key);
+  if(activation||adjustment)e.stopPropagation();
+ });
+}
+for(const event of ['pointerup','pointercancel'])volume.addEventListener(event,()=>{if(document.activeElement===volume)volume.blur()});
 document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!button.contains(e.target)){toggle(false);if(e.isTrusted&&wanted&&blocked){blocked=false;resume()}}},{capture:true,passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopPropagation();toggle(false,true);return}if(e.isTrusted&&wanted&&blocked&&!panel.contains(e.target)){blocked=false;resume()}},true);
 window.addEventListener('bublik-vinyl-playback',e=>{vinylPlaying=!!e.detail;sync()});window.addEventListener('featureland:settings',()=>{notice();sync()});window.addEventListener('storage',e=>{if(e.key===SETTINGS||e.key===null)sync()});
 document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{suspended=true;pause()});window.addEventListener('pageshow',()=>{suspended=false;sync()});window.addEventListener('resize',align);
 const ro=new ResizeObserver(align);ro.observe(footer);ro.observe(telegram);
-const mo=new MutationObserver(sync);mo.observe(document.body,{attributes:true,attributeFilter:['data-game-mode','data-portal-transition','data-island-activity']});for(const el of document.querySelectorAll('[data-fl-loading],dialog'))mo.observe(el,{attributes:true,attributeFilter:['hidden','open']});
+const mo=new MutationObserver(records=>{if(records.some(r=>r.target.getAttribute(r.attributeName)!==r.oldValue))sync()});mo.observe(document.body,{attributes:true,attributeOldValue:true,attributeFilter:['data-game-mode','data-portal-transition','data-island-activity']});for(const el of document.querySelectorAll('[data-fl-loading],dialog'))mo.observe(el,{attributes:true,attributeOldValue:true,attributeFilter:['hidden','open']});
 paint();sync();
 })();

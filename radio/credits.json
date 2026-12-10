@@ -1,0 +1,32 @@
+[
+  {
+    "id": "hotrock",
+    "title": "Hotrock",
+    "artist": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100201",
+    "file": "hotrock.m4a",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "encoding": "AAC 112 kbps, full recording, no artistic edit"
+  },
+  {
+    "id": "rockapalooza",
+    "title": "Rockapalooza!",
+    "artist": "Shane Ivers",
+    "source": "https://www.silvermansound.com/free-music/rockapalooza",
+    "file": "rockapalooza.m4a",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "encoding": "AAC 112 kbps, full recording, no artistic edit"
+  },
+  {
+    "id": "hustle",
+    "title": "Hustle",
+    "artist": "Kevin MacLeod",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100793",
+    "file": "hustle.m4a",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "encoding": "AAC 112 kbps, full recording, no artistic edit"
+  }
+]

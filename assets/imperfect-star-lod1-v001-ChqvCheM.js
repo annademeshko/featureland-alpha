@@ -1,1 +1,0 @@
-var e=`/assets/imperfect-star-lod1-v001-DpuKm4-V.glb`;export{e as t};

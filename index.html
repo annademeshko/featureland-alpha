@@ -23,20 +23,14 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 <!-- welcome-intro:head:start -->
 <style>.welcome-brand{z-index:4;width:max-content;max-width:100%;margin-inline-start:max(0px,50% - 730px);position:relative}.welcome-brand-wordmark{transform-origin:50%;white-space:nowrap;display:inline-block}.welcome-brand img{flex:none}@media (width>=901px){.welcome-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"panel art""panel note"}.welcome-art .welcome-star{position:relative;top:calc(-1*clamp(18px,3.5vh,32px))}.creator-note{transform:translateY(var(--creator-guide-offset,0px))}}html[data-welcome-intro] :is(.welcome-panel,.creator-note){opacity:0;pointer-events:none}html[data-welcome-intro=pending] :is(.welcome-brand,.welcome-star){visibility:hidden}html[data-welcome-intro=running] .welcome-star{z-index:3;will-change:transform;position:relative}html[data-welcome-intro=running] .welcome-brand-wordmark{will-change:transform}@media (prefers-reduced-motion:reduce){html[data-welcome-intro] :is(.welcome-brand,.welcome-star){visibility:visible}html[data-welcome-intro] :is(.welcome-panel,.creator-note){opacity:1;pointer-events:auto}}</style>
-<script>
-(()=>{try{const h=document.documentElement,q=new URLSearchParams(location.search);
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.has('error')&&!q.has('error_code')&&!location.hash&&!document.hidden&&typeof Element.prototype.animate==='function'){
- h.dataset.welcomeIntro='pending';
- setTimeout(()=>{if(h.dataset.welcomeIntro==='pending')delete h.dataset.welcomeIntro},3500);
-}}catch{}})();
-</script>
+
 <!-- welcome-intro:head:end -->
-  <script type="module" crossorigin src="/assets/welcome-Ds_BhjK2.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/loading-shell-BPVyIMQw.js">
+  <script type="module" crossorigin src="/assets/welcome-CGFhNFqF.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/loading-shell-B8SW6eSx.js">
   <link rel="modulepreload" crossorigin href="/assets/preload-helper-C5mq8HL-.js">
-  <link rel="stylesheet" crossorigin href="/assets/loading-shell-jXKWzKy5.css">
+  <link rel="stylesheet" crossorigin href="/assets/loading-shell-tKh_AYHH.css">
   <link rel="stylesheet" crossorigin href="/assets/tokens-components-D6dbyn6M.css">
-  <link rel="stylesheet" crossorigin href="/assets/welcome-screen-Df4aJ0qf.css">
+  <link rel="stylesheet" crossorigin href="/assets/welcome-screen-I4LbmvCf.css">
 </head>
 <body><main class="fl-loading fl-ui2 welcome-screen" aria-labelledby="welcome-title">
 <header class="welcome-brand"><img src="/assets/star-black-DsvqVroe.svg" alt=""><span class="welcome-brand-wordmark">Featureland.</span></header>
@@ -50,10 +44,10 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!q.has('code')&&!q.h
 </aside>
 <section class="welcome-panel">
 <h1 id="welcome-title">У каждого<br>своя <span>фича.</span></h1>
-<p class="welcome-intro">Интерактивная вселенная дизайн-сообщества. Исследуй миры, находи секреты, создавай артефакты и собирай коллекции.</p>
+<p class="welcome-intro">Игра о дизайн-сообществе. Путешествуй по персональным мирам дизайнеров, открывай их фичи, проходи необычные задания и собирай артефакты.</p>
 <div class="welcome-login-reveal"><button type="button" class="ui2-pill ui2-primary welcome-login" id="welcome-login" disabled aria-busy="true"><span>Войти через Telegram</span></button></div>
-<p class="welcome-note">Подтверждай вход только в официальном окне Telegram.</p>
-<button type="button" class="welcome-login-fallback" id="welcome-login-fallback" hidden>Резервный вход через Supabase</button>
+<p class="welcome-note">Вход через Telegram нужен для игрового аккаунта. Featureland не запрашивает пароль от Telegram.</p><details class="welcome-auth-info"><summary>Как проходит вход и где хранятся данные?</summary><p>Подтверждай вход только в официальном окне Telegram. При резервном входе может отображаться технический домен Supabase — сервиса авторизации. Никнейм и выбранный герой сохраняются в аккаунте; находки и игровой прогресс пока хранятся в этом браузере.</p></details>
+<button type="button" class="welcome-login-fallback" id="welcome-login-fallback" hidden>Другой способ входа через Telegram</button>
 <p class="welcome-preview" role="status" id="welcome-status"></p>
 <h2 class="guide-heading">Твой путеводитель по игре</h2>
 <div class="welcome-features ui2-panel" aria-label="Возможности игры">
